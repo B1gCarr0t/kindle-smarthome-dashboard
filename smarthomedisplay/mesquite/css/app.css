@@ -50,6 +50,7 @@ html, body {
     letter-spacing: 2px;
 }
 #date { font-size: 28px; color: #333; margin-top: 2px; }
+#sun { font-size: 22px; color: #555; margin-top: 2px; }
 
 #wx { position: absolute; right: 40px; top: 14px; text-align: right; }
 #wxMain { line-height: 1; }

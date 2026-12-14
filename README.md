@@ -73,6 +73,10 @@ cp config.sample.json config.json   # 填 HA 地址、长期令牌、给 Kindle 
 docker compose up -d                # 或直接 node main.js
 ```
 
+**镜像必须是 `node:22-alpine` 或更新**。原项目的 HA 模块用了全局 `WebSocket` 对象，Node 20 里没有，会报 `WebSocket is not defined` 然后一直连不上 HA。
+
+端口在 `config.json` 的 `kindle-display.port` 里改，compose 的 `ports` 要跟着改（两边写同一个端口号，别写 `19001:4365` 那种映射，容易搞混）。
+
 HA 长期令牌：头像 → 安全 → 长期访问令牌 → 创建。
 
 ### Kindle 端

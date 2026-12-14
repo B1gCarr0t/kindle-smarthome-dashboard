@@ -133,6 +133,25 @@
 
     function two(n) { return n < 10 ? '0' + n : '' + n; }
 
+    // 日出日落：sensor.sun_next_rising / next_setting 的状态是 ISO 时间串
+    function sunTime(id) {
+        var s = st(id) ? st(id).s : null;
+        if (!s || s === 'unavailable' || s === 'unknown') return null;
+        try {
+            var d = new Date(s);
+            if (isNaN(d.getTime())) return null;
+            return two(d.getHours()) + ':' + two(d.getMinutes());
+        } catch (e) { return null; }
+    }
+
+    function sunText() {
+        var c = CONFIG.sun || {};
+        var r = c.rising ? sunTime(c.rising) : null;
+        var s = c.setting ? sunTime(c.setting) : null;
+        if (!r && !s) return '&nbsp;';
+        return (r ? '日出 ' + r : '') + (r && s ? '&nbsp;&nbsp;&nbsp;' : '') + (s ? '日落 ' + s : '');
+    }
+
     function renderClock() {
         var d = new Date();
         var m = two(d.getHours()) + ':' + two(d.getMinutes());
@@ -140,6 +159,7 @@
             lastMinute = m;
             $('time').innerHTML = m;
             $('date').innerHTML = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WD[d.getDay()];
+            if ($('sun')) $('sun').innerHTML = sunText();
         }
     }
 
@@ -309,7 +329,11 @@
             if (cur == null) cur = 50;
             if (p && p.data && p.data.humidity !== undefined && now < p.until) cur = p.data.humidity;
             var v = parseFloat(cur) + (act === 'hum-inc' ? CONFIG.humidifierStep : -CONFIG.humidifierStep);
-            v = Math.max(0, Math.min(100, Math.round(v)));
+            // 用设备自己的上下限（米家加湿器是 40–70，硬写 0–100 会被 HA 拒掉）
+            var lo = attr(ent, 'min_humidity'), hi = attr(ent, 'max_humidity');
+            if (lo == null) lo = 0;
+            if (hi == null) hi = 100;
+            v = Math.max(lo, Math.min(hi, Math.round(v)));
             pending[ent] = { until: now + 4000, data: { humidity: v } };
             call('humidifier', 'set_humidity', ent, { humidity: v });
             render();
