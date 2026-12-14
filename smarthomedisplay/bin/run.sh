@@ -6,6 +6,11 @@
 APP_DIR="/mnt/us/extensions/smarthomedisplay"
 APP_ID="org.im1random.smarthomedisplay"
 
+# 启动日志：KUAL 里点了没反应时，看 /mnt/us/smarthome-dash.log
+LOG_FILE=/mnt/us/smarthome-dash.log
+exec >> "$LOG_FILE" 2>&1
+echo "=== $(date) start, pwd=$(pwd) ==="
+
 if [ -d /etc/upstart ]; then
     export INIT_TYPE="upstart"
     if [ -f /etc/upstart/functions ]; then
