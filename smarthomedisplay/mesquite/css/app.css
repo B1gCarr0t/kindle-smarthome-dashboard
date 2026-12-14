@@ -1,0 +1,196 @@
+/* ---- 字体：项目自带思源/Noto 简体，兜底用系统 CJK ---- */
+@font-face {
+    font-family: 'KindleCN';
+    src: url('../fonts/NotoSansSC-Regular.otf');
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+    -webkit-user-select: none;
+}
+
+html, body {
+    width: 1448px;
+    height: 1072px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    color: #000;
+    font-family: 'KindleCN', 'Noto Sans CJK SC', 'Heiti SC', 'STHeiti', 'Droid Sans Fallback', Arial, sans-serif;
+    position: relative;
+}
+
+/* ---- 全屏闪白，用来清墨水屏残影 ---- */
+#flash {
+    position: absolute;
+    top: 0; left: 0;
+    width: 1448px; height: 1072px;
+    background: #000;
+    z-index: 9000;
+    display: none;
+}
+
+/* ---- 顶部：时间 + 天气 ---- */
+#hdr {
+    position: absolute;
+    top: 0; left: 0;
+    width: 1448px; height: 170px;
+    border-bottom: 3px solid #000;
+    box-sizing: border-box;
+}
+
+#clock { position: absolute; left: 36px; top: 10px; }
+#time {
+    font-size: 104px;
+    font-weight: bold;
+    line-height: 1.05;
+    letter-spacing: 2px;
+}
+#date { font-size: 28px; color: #333; margin-top: 2px; }
+
+#wx { position: absolute; right: 40px; top: 14px; text-align: right; }
+#wxMain { line-height: 1; }
+#wxTemp { font-size: 82px; font-weight: bold; }
+#wxUnit { font-size: 40px; font-weight: bold; }
+#wxDesc { font-size: 28px; color: #333; margin-top: 8px; }
+
+/* ---- 中部两栏 ---- */
+#rooms {
+    position: absolute;
+    top: 173px; left: 0;
+    width: 1448px; height: 700px;
+}
+
+.room {
+    position: absolute;
+    top: 0;
+    height: 700px;
+    padding: 16px 22px;
+    box-sizing: border-box;
+}
+.room.left  { left: 0;    width: 788px; }
+.room.right { left: 788px; width: 660px; border-left: 3px solid #000; }
+
+.roomTitle {
+    font-size: 40px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+.sensors {
+    font-size: 26px;
+    color: #333;
+    margin-bottom: 14px;
+    height: 28px;
+}
+.sensors .s { margin-right: 26px; }
+
+.card {
+    border: 3px solid #000;
+    border-radius: 10px;
+    height: 254px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    position: relative;
+}
+.cardHead {
+    font-size: 28px;
+    margin-bottom: 6px;
+}
+.cardHead .name { font-weight: bold; }
+.cardHead .sub { color: #444; margin-left: 12px; font-size: 24px; }
+.cardVal {
+    font-size: 62px;
+    font-weight: bold;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+.cardVal .u { font-size: 30px; font-weight: normal; margin-left: 4px; }
+.cardVal .cur { font-size: 24px; color: #444; margin-left: 14px; font-weight: normal; }
+
+.btns {
+    position: absolute;
+    left: 16px; right: 16px; bottom: 14px;
+    height: 92px;
+}
+
+.btn {
+    display: inline-block;
+    width: 212px;
+    height: 92px;
+    line-height: 86px;
+    border: 3px solid #000;
+    border-radius: 10px;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 40px;
+    font-weight: bold;
+    margin-right: 20px;
+    vertical-align: top;
+    cursor: pointer;
+}
+.btn:last-child { margin-right: 0; }
+.btn.pow { font-size: 30px; }
+.btn.sym { font-size: 54px; line-height: 80px; }
+
+/* 开 = 反白，墨水屏上对比最清楚 */
+.btn.on   { background: #000; color: #fff; }
+.btn.wait { background: #9a9a9a; color: #fff; }
+.btn.off  { background: #fff; color: #000; }
+
+/* ---- 底部设备开关 ---- */
+#bottom {
+    position: absolute;
+    top: 876px; left: 0;
+    width: 1448px; height: 196px;
+    border-top: 3px solid #000;
+    padding: 24px 22px 0 22px;
+    box-sizing: border-box;
+}
+
+.tbtn {
+    display: inline-block;
+    width: 330px;
+    height: 132px;
+    line-height: 126px;
+    border: 3px solid #000;
+    border-radius: 10px;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 36px;
+    font-weight: bold;
+    margin-right: 20px;
+    vertical-align: top;
+    cursor: pointer;
+}
+.tbtn:last-child { margin-right: 0; }
+.tbtn.on   { background: #000; color: #fff; }
+.tbtn.wait { background: #9a9a9a; color: #fff; }
+.tbtn.off  { background: #fff; color: #000; }
+
+/* ---- 杂项 ---- */
+#empty {
+    position: absolute;
+    top: 420px; left: 0;
+    width: 1448px;
+    text-align: center;
+    font-size: 34px;
+    display: none;
+}
+#err {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 1448px;
+    max-height: 30%;
+    overflow: hidden;
+    background: #fff;
+    color: #000;
+    font: 20px monospace;
+    padding: 4px;
+    border-top: 3px solid #000;
+    display: none;
+    z-index: 8000;
+}

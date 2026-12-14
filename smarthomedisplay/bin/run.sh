@@ -80,7 +80,7 @@ INSERT OR REPLACE INTO properties(handlerId,name,value)
 INSERT OR REPLACE INTO properties(handlerId,name,value)
   VALUES('$APP_ID','command','/usr/bin/mesquite -l $APP_ID -c file://$APP_DIR/mesquite/');
 INSERT OR REPLACE INTO properties(handlerId,name,value)
-  VALUES('$APP_ID','supportedOrientation','U');
+  VALUES('$APP_ID','supportedOrientation','L');
 EOF
 
 # Start actual app
