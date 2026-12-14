@@ -14,8 +14,8 @@ sh get-font.sh
 curl -L -o NotoSansSC-Regular.otf \
   https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf
 
-# 3. 从 Release 附件拿（如果那边传上去了）
-#    https://github.com/B1gCarr0t/kindle-smarthome-dashboard/releases
+# 3. Release 附件（已上传，直接下）
+#    https://github.com/B1gCarr0t/kindle-smarthome-dashboard/releases/download/v0.2.0-pw3/NotoSansSC-Regular.otf
 ```
 
 下完放在本目录，即 `extensions/smarthomedisplay/mesquite/fonts/NotoSansSC-Regular.otf`。
