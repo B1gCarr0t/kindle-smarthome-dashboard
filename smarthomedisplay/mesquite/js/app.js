@@ -30,6 +30,23 @@
     function st(id) { return (id && S[id]) ? S[id] : null; }
     function attr(id, k) { var o = st(id); return (o && o.a) ? o.a[k] : undefined; }
 
+    // 配置里可以写 'sensor.xxx'，也可以写 'sensor.xxx|属性名' 取属性（湿度、水量常用）
+    function refEntity(ref) {
+        if (!ref) return '';
+        return String(ref).split('|')[0];
+    }
+
+    function refVal(ref) {
+        if (!ref) return null;
+        var p = String(ref).split('|');
+        if (p.length > 1) {
+            var a = attr(p[0], p[1]);
+            return (a === undefined) ? null : a;
+        }
+        var o = st(ref);
+        return o ? o.s : null;
+    }
+
     function isOn(id) {
         var p = pending[id];
         if (p && p.state && Date.now() < p.until) return p.state === 'on';
@@ -52,9 +69,13 @@
 
     function collectEntities() {
         var list = [], i;
-        function add(x) { if (x && list.indexOf(x) < 0) list.push(x); }
+        function add(x) {
+            x = refEntity(x);
+            if (x && list.indexOf(x) < 0) list.push(x);
+        }
         add(CONFIG.weather);
         add(CONFIG.outdoorTemp);
+        if (CONFIG.sun) { add(CONFIG.sun.rising); add(CONFIG.sun.setting); }
         for (i = 0; i < CONFIG.rooms.length; i++) {
             var r = CONFIG.rooms[i];
             add(r.temp); add(r.humidity); add(r.humidifier); add(r.water); add(r.climate);
@@ -135,7 +156,7 @@
 
     // 日出日落：sensor.sun_next_rising / next_setting 的状态是 ISO 时间串
     function sunTime(id) {
-        var s = st(id) ? st(id).s : null;
+        var s = refVal(id);
         if (!s || s === 'unavailable' || s === 'unknown') return null;
         try {
             var d = new Date(s);
@@ -170,24 +191,25 @@
             desc = WX[o.s] || (o.s || '');
             t = o.a ? o.a.temperature : null;
         }
-        if (CONFIG.outdoorTemp && st(CONFIG.outdoorTemp)) t = st(CONFIG.outdoorTemp).s;
+        var ot = refVal(CONFIG.outdoorTemp);
+        if (ot != null) t = ot;
         $('wxTemp').innerHTML = t == null ? '--' : num(t, 1);
         $('wxDesc').innerHTML = esc(desc) + (wsOk ? '' : ' (离线)');
     }
 
     function renderRoom(r, i) {
-        $('t' + i).innerHTML = r.temp ? num(st(r.temp) ? st(r.temp).s : NaN, 1) : '--';
-        $('h' + i).innerHTML = r.humidity ? num(st(r.humidity) ? st(r.humidity).s : NaN, 0) : '--';
+        $('t' + i).innerHTML = r.temp ? num(refVal(r.temp), 1) : '--';
+        $('h' + i).innerHTML = r.humidity ? num(refVal(r.humidity), 0) : '--';
 
         // 加湿器
         var target = attr(r.humidifier, 'humidity');
         target = eff(r.humidifier, 'humidity', target);
         var curH = attr(r.humidifier, 'current_humidity');
-        if (curH == null && r.humidity) curH = st(r.humidity) ? st(r.humidity).s : null;
+        if (curH == null && r.humidity) curH = refVal(r.humidity);
         $('hv' + i).innerHTML = target == null ? '--' : num(target, 0);
         $('hc' + i).innerHTML = curH == null ? '' : ('当前 ' + num(curH, 0) + '%');
         var waterTxt = '';
-        if (r.water && st(r.water)) waterTxt = '水量 ' + num(st(r.water).s, 0);
+        if (r.water) { var wv = refVal(r.water); if (wv != null) waterTxt = '水量 ' + num(wv, 0); }
         $('hw' + i).innerHTML = waterTxt;
 
         // 空调
@@ -396,3 +418,4 @@
         document.addEventListener('DOMContentLoaded', boot, false);
     }
 })();
+
