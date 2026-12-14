@@ -159,9 +159,9 @@
         var s = refVal(id);
         if (!s || s === 'unavailable' || s === 'unknown') return null;
         try {
-            var d = new Date(s);
+            var d = shiftDate(new Date(s));
             if (isNaN(d.getTime())) return null;
-            return two(d.getHours()) + ':' + two(d.getMinutes());
+            return two(dHours(d)) + ':' + two(dMins(d));
         } catch (e) { return null; }
     }
 
@@ -173,13 +173,25 @@
         return (r ? '日出 ' + r : '') + (r && s ? '&nbsp;&nbsp;&nbsp;' : '') + (s ? '日落 ' + s : '');
     }
 
+    // Kindle 没联网校对时系统时钟是 UTC，靠 config 里的 tzOffsetMinutes 补时区
+    var USE_TZ = (CONFIG.tzOffsetMinutes != null);
+    function shiftDate(d) {
+        if (!USE_TZ) return d;
+        return new Date(d.getTime() + CONFIG.tzOffsetMinutes * 60000);
+    }
+    function dHours(d) { return USE_TZ ? d.getUTCHours() : d.getHours(); }
+    function dMins(d) { return USE_TZ ? d.getUTCMinutes() : d.getMinutes(); }
+    function dMon(d) { return USE_TZ ? d.getUTCMonth() : d.getMonth(); }
+    function dDay(d) { return USE_TZ ? d.getUTCDate() : d.getDate(); }
+    function dDow(d) { return USE_TZ ? d.getUTCDay() : d.getDay(); }
+
     function renderClock() {
-        var d = new Date();
-        var m = two(d.getHours()) + ':' + two(d.getMinutes());
+        var d = shiftDate(new Date());
+        var m = two(dHours(d)) + ':' + two(dMins(d));
         if (m !== lastMinute) {
             lastMinute = m;
             $('time').innerHTML = m;
-            $('date').innerHTML = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WD[d.getDay()];
+            $('date').innerHTML = (dMon(d) + 1) + '月' + dDay(d) + '日 ' + WD[dDow(d)];
             if ($('sun')) $('sun').innerHTML = sunText();
         }
     }
@@ -194,7 +206,7 @@
         var ot = refVal(CONFIG.outdoorTemp);
         if (ot != null) t = ot;
         $('wxTemp').innerHTML = t == null ? '--' : num(t, 1);
-        $('wxDesc').innerHTML = esc(desc) + (wsOk ? '' : ' (离线)');
+        $('wxDesc').innerHTML = esc(desc) + (wsOk ? '' : ' (离线·' + esc(netStatus) + ')');
     }
 
     function renderRoom(r, i) {
@@ -250,6 +262,23 @@
     /* ---------------- 网络 ---------------- */
 
     var wsOk = false;
+    var netStatus = '连接中';
+
+    // 先用一个普通 HTTP 请求探路：能拿到 401 说明网络通、只是 WS 的问题
+    function probe() {
+        try {
+            var x = new XMLHttpRequest();
+            var base = WS_URL.replace(/^ws/, 'http').replace(/\/\?.*$/, '/');
+            x.open('GET', base, true);
+            x.onreadystatechange = function () {
+                if (x.readyState !== 4) return;
+                netStatus = (x.status === 0) ? '网络不通' : ('HTTP' + x.status);
+                render();
+            };
+            x.onerror = function () { netStatus = '网络不通'; render(); };
+            x.send();
+        } catch (e) { netStatus = 'XHR不可用'; }
+    }
 
     function call(domain, service, entityId, data) {
         if (!ws || ws.readyState !== 1) return false;
@@ -278,9 +307,15 @@
         }
     }
 
+    // 2011 年的 URL 解析器遇到 ws://host:port?query（没有路径）会解析失败，这里强制补一个 /
+    var WS_URL = (function () {
+        var u = String(CONFIG.wsUrl || '');
+        return u.replace(/^(wss?:\/\/[^\/?#]+)([?#])/, '$1/$2');
+    })();
+
     function connect() {
         try {
-            ws = new WebSocket(CONFIG.wsUrl);
+            ws = new WebSocket(WS_URL);
         } catch (e) {
             schedule();
             return;
@@ -302,6 +337,7 @@
         };
         ws.onclose = function (e) {
             wsOk = false;
+            netStatus = '断' + (e && e.code ? e.code : '?');
             render();
             schedule();
         };
@@ -393,6 +429,7 @@
         }
         build();
         render();
+        probe();
         connect();
 
         // 心跳：代理端 21 秒收不到 ping 就会断开
