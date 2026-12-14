@@ -131,18 +131,28 @@ export default class MqttClient extends HAModule {
                     } else {
                         ws.receivedPing = false;
                     }
-                }, 21000);
+                }, 45000);
                 ws.meta = { pendingRequests: [] };
                 this.kindleConnections.push(ws);
 
                 ws.on('message', async event => {
                     if(!ws) return;
-                    if(event.data == 'ping') {
+                    // 任何消息都算活着：老 WebKit 发 'ping' 可能是二进制帧，按字符串比会漏掉
+                    ws.receivedPing = true;
+                    ws.msgCount = (ws.msgCount || 0) + 1;
+                    let raw = Buffer.isBuffer(event.data) ? event.data.toString('utf8') : String(event.data);
+                    if(raw === 'ping') {
+                        if(!ws.pingLogged) { ws.pingLogged = true; this.log(`Ping OK from ${socket.remoteAddress} (msg#${ws.msgCount})`); }
                         ws.send('pong');
-                        ws.receivedPing = true;
                         return;
                     }
-                    const msg = JSON.parse(event.data);
+                    let msg;
+                    try {
+                        msg = JSON.parse(raw);
+                    } catch(e) {
+                        this.log(`Ignored non-JSON message from ${socket.remoteAddress}`);
+                        return;
+                    }
                     switch(msg.type) {
                         case 'init':
                             ws.meta.entitySubscriptionId = this.ha.messageId;

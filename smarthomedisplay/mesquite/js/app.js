@@ -349,7 +349,14 @@
     function schedule() {
         retry = Math.min(retry + 1, 6);
         var d = 2000 * retry;
-        setTimeout(function () { if (!ws || ws.readyState === 3) connect(); }, d);
+        var dead = ws;
+        ws = null;
+        if (dead) {
+            try { dead.onclose = null; dead.onerror = null; dead.close(); } catch (e) {}
+        }
+        setTimeout(function () {
+            if (!ws) connect();
+        }, d);
     }
 
     /* ---------------- 交互 ---------------- */
@@ -434,8 +441,10 @@
 
         // 心跳：代理端 21 秒收不到 ping 就会断开
         pingTimer = setInterval(function () {
-            if (ws && ws.readyState === 1) ws.send('ping');
-        }, 15000);
+            if (ws && ws.readyState === 1) {
+                try { ws.send('ping'); } catch (e) {}
+            }
+        }, 10000);
 
         setInterval(renderClock, 1000);
 
