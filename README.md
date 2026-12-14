@@ -28,6 +28,14 @@ font-family: 'KindleCN', 'Noto Sans CJK SC', 'Heiti SC', 'STHeiti', 'Droid Sans 
 
 代价是字体 8 MB（OTF 未做子集化）。32GB 存储无所谓，但 1GHz 单核解析这个 CFF 字体启动会慢 1~2 秒，只在启动时一次性发生。
 
+字体**不随仓库分发**（8MB 二进制在这个网络下推 git 会被 GitHub 断流），装完代码后跑一次：
+
+```sh
+cd smarthomedisplay/mesquite/fonts && sh get-font.sh
+```
+
+详见 [`smarthomedisplay/mesquite/fonts/README.md`](smarthomedisplay/mesquite/fonts/README.md)。不装也能用，会回落到 Kindle 系统自带的 CJK 字体——但干净机器上不保证有。
+
 ### 3. 配置化重写 + 床头交互
 
 原版把实体 ID 硬编码在 HTML 和 JS 里，换一个设备要改一堆地方。这个 fork：
